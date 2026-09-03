@@ -1,0 +1,33 @@
+{
+    "name": "zapier-apiflash",
+    "version": "1.0.0",
+    "description": "Zapier integration for ApiFlash, a website screenshot API",
+    "license": "MIT",
+    "homepage": "https://apiflash.com",
+    "author": {
+        "name": "ApiFlash",
+        "email": "contact@apiflash.com"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/ApiFlash/zapier-apiflash.git"
+    },
+    "private": true,
+    "main": "index.js",
+    "scripts": {
+        "test": "vitest run",
+        "validate": "zapier-platform validate",
+        "push": "zapier-platform push"
+    },
+    "engines": {
+        "node": ">=22",
+        "npm": ">=10"
+    },
+    "dependencies": {
+        "zapier-platform-core": "19.1.0"
+    },
+    "devDependencies": {
+        "vitest": "^3.2.4",
+        "zapier-platform-cli": "19.1.0"
+    }
+}

@@ -1,0 +1,56 @@
+const addAccessKey = (request, z, bundle) => {
+    const accessKey = bundle.authData && bundle.authData.access_key;
+    // Cached screenshot URLs returned by the API already carry the access key.
+    if (!accessKey || request.url.includes('access_key=')) {
+        return request;
+    }
+    request.params = {...request.params, access_key: accessKey};
+    return request;
+};
+
+// ApiFlash reports failures as a JSON object with an `error_message`, a JSON map of
+// field names to validation messages, or a plain text body, depending on the failure.
+const extractErrorMessage = (response) => {
+    const data = response.data;
+
+    if (data && typeof data === 'object') {
+        if (typeof data.error_message === 'string') {
+            return {message: data.error_message, code: data.error_type};
+        }
+        const fieldErrors = Object.entries(data)
+            .filter(([, messages]) => Array.isArray(messages))
+            .map(([field, messages]) => `${field}: ${messages.join(' ')}`);
+        if (fieldErrors.length) {
+            return {message: fieldErrors.join(' '), code: 'invalid_parameters'};
+        }
+    }
+
+    const content = (response.content || '').trim();
+    return {message: content || `ApiFlash returned a ${response.status} response.`};
+};
+
+const handleApiErrors = (response, z) => {
+    if (response.status < 400) {
+        return response;
+    }
+
+    const {message, code} = extractErrorMessage(response);
+
+    if (response.status === 401) {
+        throw new z.errors.Error(message, 'not_authenticated', response.status);
+    }
+    if (response.status === 402) {
+        throw new z.errors.Error(
+            'Your ApiFlash quota is used up for the current period. Upgrade your plan at https://apiflash.com/dashboard/subscription to keep capturing screenshots.',
+            'quota_exceeded',
+            response.status,
+        );
+    }
+    if (response.status === 429) {
+        throw new z.errors.ThrottledError(message, 300);
+    }
+
+    throw new z.errors.Error(message, code || 'capture_failed', response.status);
+};
+
+module.exports = {addAccessKey, handleApiErrors};
