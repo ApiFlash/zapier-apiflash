@@ -37,7 +37,11 @@ const handleApiErrors = (response, z) => {
     const {message, code} = extractErrorMessage(response);
 
     if (response.status === 401) {
-        throw new z.errors.Error(message, 'not_authenticated', response.status);
+        // The API returns "No access key was provided" for both a missing and an invalid
+        // key, which is always misleading here because a key is always sent.
+        throw new z.errors.ExpiredAuthError(
+            'Your ApiFlash access key was rejected. It may have been revoked or regenerated. Reconnect your ApiFlash account with a key from https://apiflash.com/dashboard/access_keys.',
+        );
     }
     if (response.status === 402) {
         throw new z.errors.Error(

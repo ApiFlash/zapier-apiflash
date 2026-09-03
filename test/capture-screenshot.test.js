@@ -11,8 +11,10 @@ const authData = {access_key: process.env.ACCESS_KEY};
 // These tests hit the live ApiFlash API and consume screenshot quota.
 describe.skipIf(!process.env.ACCESS_KEY)('capture screenshot', () => {
     it('authenticates with a valid access key', async () => {
-        const response = await appTester(App.authentication.test, {authData});
-        expect(response.data).toHaveProperty('limit');
+        // A shorthand request resolves to the parsed body, not a response object.
+        const quota = await appTester(App.authentication.test, {authData});
+        expect(quota).toHaveProperty('limit');
+        expect(quota).toHaveProperty('remaining');
     });
 
     it('captures a screenshot and returns a cached URL', async () => {
@@ -27,6 +29,20 @@ describe.skipIf(!process.env.ACCESS_KEY)('capture screenshot', () => {
         const bundle = {authData, inputData: {url: 'not-a-url'}};
         await expect(
             appTester(App.creates.capture_screenshot.operation.perform, bundle),
-        ).rejects.toThrow(/url/i);
+        ).rejects.toThrow(/url: Invalid URL/i);
+    });
+
+    it('surfaces a readable error when an element is not found', async () => {
+        const bundle = {authData, inputData: {url: 'https://example.com', element: '#nope', fresh: true}};
+        await expect(
+            appTester(App.creates.capture_screenshot.operation.perform, bundle),
+        ).rejects.toThrow(/No element matching selector/i);
+    });
+
+    it('asks the user to reconnect when the access key is rejected', async () => {
+        const bundle = {authData: {access_key: 'invalid'}, inputData: {url: 'https://example.com'}};
+        await expect(
+            appTester(App.creates.capture_screenshot.operation.perform, bundle),
+        ).rejects.toThrow(/Reconnect your ApiFlash account/i);
     });
 });
