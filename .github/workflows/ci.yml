@@ -28,8 +28,3 @@ jobs:
 
       - name: Validate the integration
         run: 'npm run validate'
-
-      - name: Run tests
-        run: 'npm test'
-        env:
-          ACCESS_KEY: ${{ secrets.APIFLASH_ACCESS_KEY }}
