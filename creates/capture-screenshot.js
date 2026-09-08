@@ -25,7 +25,8 @@ const inputFields = [
         label: 'Width',
         type: 'integer',
         required: false,
-        helpText: 'The width, in pixels, of the viewport to use. Between 0 and 7680. Defaults to 1920.',
+        helpText:
+            'The width, in pixels, of the viewport to use. Between 0 and 16350, provided that Width multiplied by Height does not exceed 33177600. Defaults to 1920.',
     },
     {
         key: 'height',
@@ -33,7 +34,7 @@ const inputFields = [
         type: 'integer',
         required: false,
         helpText:
-            'The height, in pixels, of the viewport to use. Between 0 and 4320. Defaults to 1080. Ignored when Full Page is enabled.',
+            'The height, in pixels, of the viewport to use. Between 0 and 16350, provided that Width multiplied by Height does not exceed 33177600. Defaults to 1080. Ignored when Full Page is enabled.',
     },
     {
         key: 'full_page',
@@ -56,7 +57,8 @@ const inputFields = [
         type: 'string',
         required: false,
         placeholder: '#header',
-        helpText: 'Capture only the first element matched by this CSS selector.',
+        helpText:
+            'Capture only the first element matched by this CSS selector. Ignored when Full Page is enabled.',
     },
     {
         key: 'element_overlap',
@@ -133,7 +135,8 @@ const inputFields = [
         type: 'string',
         required: false,
         placeholder: '#content',
-        helpText: 'Wait until this CSS selector matches an element on the page before capturing.',
+        helpText:
+            'Wait until this CSS selector matches an element on the page before capturing. The capture fails if nothing matches after 15 seconds.',
     },
     {
         key: 'delay',
@@ -245,8 +248,11 @@ const inputFields = [
 ];
 
 const perform = async (z, bundle) => {
+    // The API rejects parameters sent with an empty value, so they are dropped entirely.
     const params = Object.fromEntries(
-        Object.entries(bundle.inputData).filter(([, value]) => value !== undefined && value !== ''),
+        Object.entries(bundle.inputData).filter(
+            ([, value]) => value !== undefined && value !== null && value !== '',
+        ),
     );
 
     const response = await z.request({
@@ -272,6 +278,7 @@ module.exports = {
     operation: {
         inputFields,
         perform,
+        // Empty values are dropped in `perform` rather than by the platform.
         cleanInputData: false,
         sample: {
             url: 'https://api.apiflash.com/v1/urltoimage/cache/3kZ9Xq.jpeg?access_key=abc123',

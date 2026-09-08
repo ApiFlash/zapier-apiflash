@@ -11,6 +11,15 @@ const addAccessKey = (request, z, bundle) => {
 // ApiFlash reports failures as a JSON object with an `error_message`, a JSON map of
 // field names to validation messages, or a plain text body, depending on the failure.
 const extractErrorMessage = (response) => {
+    // Reading `response.content` throws when the request was made with `raw: true`,
+    // which is how the hydrator downloads the screenshot file.
+    if (response.request.raw) {
+        return {
+            message: `The screenshot could not be downloaded (HTTP ${response.status}). It may have expired, in which case capturing it again with a longer Time to Live helps.`,
+            code: 'screenshot_unavailable',
+        };
+    }
+
     const data = response.data;
 
     if (data && typeof data === 'object') {
@@ -51,7 +60,8 @@ const handleApiErrors = (response, z) => {
         );
     }
     if (response.status === 429) {
-        throw new z.errors.ThrottledError(message, 300);
+        // The API throttles on the number of failed captures over the past hour.
+        throw new z.errors.ThrottledError(message, 3600);
     }
 
     throw new z.errors.Error(message, code || 'capture_failed', response.status);
