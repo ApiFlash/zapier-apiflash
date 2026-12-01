@@ -22,6 +22,7 @@ describe.skipIf(!process.env.ACCESS_KEY)('capture screenshot', () => {
         const result = await appTester(App.creates.capture_screenshot.operation.perform, bundle);
 
         expect(result.url).toContain('/v1/urltoimage/cache/');
+        expect(result.url).not.toContain('access_key');
         expect(result.file).toBeTypeOf('string');
     });
 

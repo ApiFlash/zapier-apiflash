@@ -1,7 +1,8 @@
 const addAccessKey = (request, z, bundle) => {
     const accessKey = bundle.authData && bundle.authData.access_key;
-    // Cached screenshot URLs returned by the API already carry the access key.
-    if (!accessKey || request.url.includes('access_key=')) {
+    // Cached screenshot URLs carry a token that grants access to that one file,
+    // so the access key is only sent to the API endpoints themselves.
+    if (!accessKey || request.url.includes('/urltoimage/cache/')) {
         return request;
     }
     request.params = {...request.params, access_key: accessKey};

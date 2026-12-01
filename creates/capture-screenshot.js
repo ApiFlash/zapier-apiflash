@@ -281,7 +281,7 @@ module.exports = {
         // Empty values are dropped in `perform` rather than by the platform.
         cleanInputData: false,
         sample: {
-            url: 'https://api.apiflash.com/v1/urltoimage/cache/3kZ9Xq.jpeg?access_key=abc123',
+            url: 'https://api.apiflash.com/v1/urltoimage/cache/q3Lx8VdN0tRkZp2Hc7YwJm4sAe9BuGfT.jpeg',
             file: 'https://zapier-dev-files.s3.amazonaws.com/cli-platform/screenshot.jpeg',
         },
         outputFields: [
